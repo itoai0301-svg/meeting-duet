@@ -71,3 +71,13 @@ npx wrangler secret put GEMINI_MODEL
 ```
 
 Use a unique random token, for example from `openssl rand -hex 32`. Enter only that token in the Google Meet tab. The other values stay server-side. Use the URL printed by Wrangler. End calls explicitly. Keep the dashboard open for polling, since the container sleeps after 15 minutes without requests and loses in-memory state. Anyone with the token can access the active session and transcript. Cloudflare and Gemini charges may apply. Live Meet admission and WebRTC connectivity from Containers require a real test.
+
+## Offline WebRTC check
+
+After building the current image with `docker build -t meeting-duet .`, run
+`sh check_rtc.sh`. The script creates a temporary internal Docker network
+with no external route. Chromium needs a network interface to gather ICE
+candidates. The test connects two local peers, plays a synthetic tone through
+the virtual microphone and checks received packets, audio energy and the
+captured PCM signal. The page is intercepted locally. No account, Gemini
+key or real meeting is used.
