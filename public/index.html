@@ -369,13 +369,13 @@ Ask about the launch date. Confirm the next steps and defer pricing decisions to
             401: "Check your Duet token.",
             409: "A session is already running.",
             422: "Check the meeting code, name and consent.",
-            503: "Server needs Gemini configuration.",
+            503: "Server needs a Gemini API key.",
           }[res.status] || "Server error " + res.status,
         );
       return res.json();
     }
     function show(s) {
-      busy = ["joining", "waiting", "live"].includes(s.status);
+      busy = ["joining", "waiting", "connecting", "live"].includes(s.status);
       muted = s.muted;
       lines = [];
       for (const item of s.transcript) {
@@ -417,7 +417,7 @@ Ask about the launch date. Confirm the next steps and defer pricing decisions to
       try {
         const current = await api("status");
         show(
-          ["joining", "waiting", "live"].includes(current.status)
+          ["joining", "waiting", "connecting", "live"].includes(current.status)
             ? current
             : await api("join", {
                 name: $("owner").value,

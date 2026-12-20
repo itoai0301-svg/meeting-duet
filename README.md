@@ -15,13 +15,13 @@ playwright install --with-deps chromium
 export DUET_TOKEN="$(openssl rand -hex 32)"
 read -rsp 'Gemini API key: ' GEMINI_API_KEY
 export GEMINI_API_KEY
-export GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
+python gemini_live.py
 uvicorn app:app --host 127.0.0.1 --port 8000 &
 ```
 
-Choose an available [Gemini Live native audio model](https://ai.google.dev/gemini-api/docs/live) for your account if the example preview has retired. Gemini usage may incur charges.
+The voice check sends a short text prompt to Google and requires a PCM audio reply within 30 seconds of starting the connection. It does not join Meet. Gemini usage may incur charges. The app selects the first Gemini model advertising bidiGenerateContent. Set GEMINI_MODEL to an available native audio model to override discovery or if model listing is unavailable.
 
-Alternatively, with the same three variables exported, run:
+Alternatively, with DUET_TOKEN and GEMINI_API_KEY exported, run:
 
 ```bash
 docker build -t meeting-duet .
@@ -67,7 +67,7 @@ npx wrangler login
 npm run deploy
 npx wrangler secret put DUET_TOKEN
 npx wrangler secret put GEMINI_API_KEY
-npx wrangler secret put GEMINI_MODEL
+# Optional override: npx wrangler secret put GEMINI_MODEL
 ```
 
 Use a unique random token, for example from `openssl rand -hex 32`. Enter only that token in the Google Meet tab. The other values stay server-side. Use the URL printed by Wrangler. End calls explicitly. Keep the dashboard open for polling, since the container sleeps after 15 minutes without requests and loses in-memory state. Anyone with the token can access the active session and transcript. Cloudflare and Gemini charges may apply. Live Meet admission and WebRTC connectivity from Containers require a real test.

@@ -6,7 +6,7 @@ export class Duet extends Container {
   envVars = {
     DUET_TOKEN: this.env.DUET_TOKEN,
     GEMINI_API_KEY: this.env.GEMINI_API_KEY,
-    GEMINI_MODEL: this.env.GEMINI_MODEL,
+    GEMINI_MODEL: this.env.GEMINI_MODEL || "",
   };
 }
 
@@ -18,7 +18,7 @@ export default {
       )
     )
       return new Response("Missing route", { status: 404 });
-    if (!env.DUET_TOKEN || !env.GEMINI_API_KEY || !env.GEMINI_MODEL)
+    if (!env.DUET_TOKEN || !env.GEMINI_API_KEY)
       return new Response("Missing configuration", { status: 503 });
     if (request.headers.get("Authorization") !== "Bearer " + env.DUET_TOKEN)
       return new Response("Unauthorized", { status: 401 });
