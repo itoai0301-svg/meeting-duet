@@ -1,0 +1,4 @@
+fastapi==0.168.3
+google-genai==3.12.0
+playwright==1.66.1
+uvicorn==0.58.0

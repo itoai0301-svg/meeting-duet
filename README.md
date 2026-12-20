@@ -1,0 +1,56 @@
+# Meeting Duet
+
+Single-user Google Meet guest bot prototype. Playwright opens an isolated Chromium session. Web Audio mixes remote WebRTC tracks into 16 kHz mono PCM for Gemini Live and routes 24 kHz replies into a synthetic microphone. No physical microphone or camera is needed.
+
+## Run locally
+
+Use Python 3.12 on Linux. From this repository:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install --with-deps chromium
+# Alternatively export CHROMIUM_PATH=/usr/bin/chromium for installed Chromium.
+export DUET_TOKEN="$(openssl rand -hex 32)"
+read -rsp 'Gemini API key: ' GEMINI_API_KEY
+export GEMINI_API_KEY
+export GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
+uvicorn app:app --host 127.0.0.1 --port 8000 &
+```
+
+Choose an available [Gemini Live native audio model](https://ai.google.dev/gemini-api/docs/live) for your account if the example preview has retired. Gemini usage may incur charges.
+
+Alternatively, with the same three variables exported, run:
+
+```bash
+docker build -t meeting-duet .
+docker run --rm --init --shm-size=1g -p 127.0.0.1:8000:8000 \
+  -e DUET_TOKEN -e GEMINI_MODEL -e GEMINI_API_KEY meeting-duet
+```
+
+## Private test call
+
+Use only permitted meetings. Get everyone’s consent for AI participation, sending audio to Google and transcription **before** joining. Keep the API private. In the same shell replace the example URL with a guest-enabled Meet link. Have a host ready to admit the labeled AI participant.
+
+```bash
+api() { curl -sS -H "Authorization: Bearer $DUET_TOKEN" "http://127.0.0.1:8000/$1" "${@:2}"; }
+api join --json '{
+  "meeting_url":"https://meet.google.com/abc-defg-hij",
+  "name":"Ito",
+  "instructions":"Ask about the project timeline. Refer pricing to Ito.",
+  "consent":true
+}'
+api status
+api 'mute?enabled=true' -X POST
+api 'mute?enabled=false' -X POST
+api leave -X POST
+```
+
+Join returns 202. Poll status for joining, waiting, live, ended or failed. Verify the introduction is audible, ask a question and check both sides of the transcript. Mute stops outgoing audio only. Leave closes Chromium. Transcript fragments are held in memory until the next join or process restart. Agent fragments may include muted or interrupted speech.
+
+## Limits and tests
+
+One worker, one meeting. No sign-in, admission bypass, speaker identification, session renewal or persistent storage. English Meet controls and WebRTC hooks can change. A removed leave button or Live disconnect ends the session. Monitor calls and leave manually when done. Prompt instructions cannot guarantee confidentiality or enforce business limits. Avoid sensitive briefings and binding decisions.
+
+Run `pip install pytest httpx` then `pytest -q` with Chromium installed. Tests use a simulated Meet page, synthetic track event and fake Gemini session with real browser audio processing. They do not validate live provider access.
