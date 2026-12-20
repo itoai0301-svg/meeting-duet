@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Meeting Duet · Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #101216;
+      color: #f6f7fa;
+      font: 15px/1.55 system-ui;
+      max-width: 1160px;
+      padding: 0 5% 50px;
+    }
+    header,
+    section,
+    footer,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid #303338;
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    i {
+      color: #bfff84;
+      font-style: normal;
+      font-weight: 900;
+      margin-right: 7px;
+    }
+    nav {
+      background: #202328;
+      border-radius: 25px;
+      padding: 4px;
+      gap: 0;
+    }
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: #111418;
+      border: 1px solid #393d43;
+      border-radius: 10px;
+      padding: 12px;
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: #30343a;
+      border: none;
+      font-weight: 600;
+    }
+    button:hover {
+      filter: brightness(1.16);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    nav button {
+      font-size: 13px;
+      padding: 7px 15px;
+      background: transparent;
+      white-space: nowrap;
+      border-radius: 25px;
+    }
+    nav [aria-pressed="true"] {
+      background: #444951;
+    }
+    h1 {
+      font-size: clamp(32px, 4vw, 50px);
+      letter-spacing: -2px;
+      margin: 36px 0 0;
+      line-height: 1.2;
+    }
+    p,
+    small {
+      color: #b0b6bf;
+    }
+    p {
+      margin: 8px 0 26px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1.18fr;
+      gap: 20px;
+    }
+    article,
+    form {
+      min-width: 0;
+      background: #1b1e23;
+      border: 1px solid #30343b;
+      border-radius: 21px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    label {
+      margin: 17px 0 6px;
+      font-size: 14px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 118px;
+    }
+    input:focus,
+    textarea:focus {
+      outline: 2px solid #adf778;
+    }
+    #go {
+      background: #bdff88;
+      color: #14210b;
+      margin-top: 20px;
+    }
+    #stage {
+      border-radius: 15px;
+      background: radial-gradient(ellipse, #273b32, #12171a 76%);
+      padding: 22px 0;
+      text-align: center;
+      margin: 20px 0;
+    }
+    canvas {
+      width: 100%;
+      height: 104px;
+      display: block;
+    }
+    #badge {
+      font-size: 12px;
+      color: #c1ff97;
+      background: #2d392b;
+      padding: 4px 11px;
+      border-radius: 22px;
+      text-transform: capitalize;
+    }
+    #log {
+      overflow: auto;
+      height: 175px;
+      overflow-wrap: anywhere;
+      margin: 12px 0 20px;
+    }
+    #log b {
+      color: #bcf994;
+      font-size: 13px;
+    }
+    #log div {
+      margin-bottom: 10px;
+    }
+    footer {
+      margin-top: auto;
+    }
+    #leave {
+      color: #ffaba6;
+      background: #402b30;
+    }
+    #err {
+      color: #ffafa4;
+    }
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: #bdff88;
+    }
+    #save {
+      font-size: 12px;
+      width: auto;
+      padding: 6px 12px;
+    }
+    @media (max-width: 760px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      form,
+      article {
+        padding: 17px;
+      }
+      header {
+        font-size: 16px;
+      }
+      nav button {
+        padding: 6px 10px;
+      }
+      h1 {
+        margin-top: 24px;
+      }
+    }
+  </style>
+  <header>
+    <strong><i>▮▏▮</i>Meeting Duet</strong>
+    <nav>
+      <button id="demo" aria-pressed="true">Demo</button
+      ><button id="real" aria-pressed="false">Google Meet</button>
+    </nav>
+  </header>
+  <h1>Meeting studio</h1>
+  <p id="hint">
+    Try a scripted conversation in your browser. No meeting is joined.
+  </p>
+  <main>
+    <form id="brief">
+      <h2>Agent briefing</h2>
+      <label for="owner">Representing</label
+      ><input id="owner" required maxlength="30" value="Ito" />
+      <div id="credentials" hidden>
+        <label for="url" style="display: block">Google Meet link</label
+        ><input
+          id="url"
+          type="url"
+          placeholder="https://meet.google.com/abc-defg-hij"
+        />
+        <label for="token" style="display: block">Duet access token</label
+        ><input id="token" type="password" autocomplete="off" />
+      </div>
+      <label for="notes">Talking points</label>
+      <textarea id="notes" required maxlength="6000">
+Ask about the launch date. Confirm the next steps and defer pricing decisions to me.</textarea>
+      <label id="permission" hidden
+        ><input type="checkbox" id="agree" /> Everyone consented to AI
+        participation, audio processing by Google and transcription.</label
+      >
+      <button id="go">Start demo →</button>
+      <small id="err" role="alert"></small>
+    </form>
+    <article id="monitor">
+      <section>
+        <h2>Session monitor</h2>
+        <span id="badge">Idle</span>
+      </section>
+      <div id="stage">
+        <canvas width="900" height="208"></canvas
+        ><strong id="caption">Ready for a demo</strong>
+      </div>
+      <section>
+        <strong>Transcript</strong
+        ><button id="save" disabled>Download ↓</button>
+      </section>
+      <div id="log"><small>Conversation will appear here.</small></div>
+      <footer>
+        <button id="mute" disabled>Mute agent</button
+        ><button id="leave" disabled>End demo</button>
+      </footer>
+    </article>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let live = false,
+      busy = false,
+      muted = false,
+      lines = [],
+      timer,
+      step = 0;
+    const ctx = document.querySelector("canvas").getContext("2d");
+    function wave(t) {
+      ctx.clearRect(0, 0, 900, 208);
+      for (let i = 0; i < 75; i++) {
+        let h =
+          5 +
+          Math.pow(Math.sin((i * Math.PI) / 74), 3) *
+            (23 + 64 * Math.abs(Math.cos(i * 0.19 + t)));
+        ctx.fillStyle = i % 3 ? "#baff87" : "#85e7c0";
+        ctx.fillRect(i * 12 + 2, 104 - h, 6, h * 2);
+      }
+    }
+    wave(0);
+    function render(status, caption) {
+      $("badge").textContent = status;
+      $("caption").textContent = caption;
+      $("mute").textContent = muted ? "Unmute agent" : "Mute agent";
+      $("go").disabled = $("demo").disabled = $("real").disabled = busy;
+      $("mute").disabled = $("leave").disabled = !busy;
+      $("save").disabled = !lines.length;
+      if (lines.length) {
+        const log = $("log"),
+          bottom = log.scrollHeight - log.scrollTop - log.clientHeight < 35;
+        log.replaceChildren();
+        for (const [name, text] of lines) {
+          const label = document.createElement("b"),
+            body = document.createElement("div");
+          label.textContent = name;
+          body.textContent = text;
+          log.append(label, body);
+        }
+        if (bottom) log.scrollTop = log.scrollHeight;
+      }
+      wave(lines.length);
+    }
+    function mode(value) {
+      live = value;
+      $("credentials").hidden = $("permission").hidden = !live;
+      for (const key of ["url", "token", "agree"]) $(key).required = live;
+      $("demo").setAttribute("aria-pressed", !live);
+      $("real").setAttribute("aria-pressed", live);
+      $("hint").textContent = live
+        ? "Connect a guest-enabled call. A host may need to admit the AI assistant."
+        : "Try a scripted conversation in your browser. No meeting is joined.";
+      $("go").textContent = live ? "Join meeting →" : "Start demo →";
+      $("leave").textContent = live ? "Leave call" : "End demo";
+      $("log").textContent = "Conversation will appear here.";
+      $("err").textContent = "";
+      lines = [];
+      muted = false;
+      render("idle", live ? "Ready to connect" : "Ready for a demo");
+    }
+    $("demo").onclick = () => mode(false);
+    $("real").onclick = () => mode(true);
+    function finish() {
+      clearTimeout(timer);
+      busy = false;
+      window.speechSynthesis?.cancel();
+      render("ended", "Session ended");
+    }
+    function demoTurn() {
+      const script = [
+        [
+          "Duet",
+          "Hi, I’m " +
+            $("owner").value +
+            "’s AI assistant. When are you planning to launch?",
+        ],
+        ["Alex", "We’re aiming for October. Can we agree on pricing today?"],
+        [
+          "Duet",
+          "I’ll leave pricing to " +
+            $("owner").value +
+            ". Could you send the scope this week?",
+        ],
+        ["Alex", "Yes, I’ll send it by Friday."],
+        ["Duet", "Thanks. We’ll review the scope and follow up on pricing."],
+      ];
+      if (step === script.length) return finish();
+      const row = script[step++];
+      if (row[0] !== "Duet" || !muted) {
+        lines.push(row);
+        if (row[0] === "Duet" && window.speechSynthesis)
+          speechSynthesis.speak(new SpeechSynthesisUtterance(row[1]));
+      }
+      render("demo", muted ? "Agent muted" : row[0] + " speaking");
+      timer = setTimeout(demoTurn, 5500);
+    }
+    async function api(path, body) {
+      if (location.protocol === "file:")
+        throw Error("Live calls require the hosted backend.");
+      const res = await fetch("/" + path, {
+        method: path === "status" ? "GET" : "POST",
+        headers: {
+          Authorization: "Bearer " + $("token").value,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+      if (!res.ok)
+        throw Error(
+          {
+            401: "Check your Duet token.",
+            409: "A session is already running.",
+            422: "Check the meeting code, name and consent.",
+            503: "Server needs Gemini configuration.",
+          }[res.status] || "Server error " + res.status,
+        );
+      return res.json();
+    }
+    function show(s) {
+      busy = ["joining", "waiting", "live"].includes(s.status);
+      muted = s.muted;
+      lines = [];
+      for (const item of s.transcript) {
+        if (lines.at(-1)?.[0] === item.speaker) lines.at(-1)[1] += item.text;
+        else lines.push([item.speaker, item.text]);
+      }
+      render(
+        s.status,
+        s.error ||
+          (muted
+            ? "Agent muted"
+            : s.status === "waiting"
+              ? "Waiting for admission"
+              : s.status),
+      );
+    }
+    async function poll() {
+      try {
+        show(await api("status"));
+        $("err").textContent = "";
+      } catch (e) {
+        $("err").textContent = e.message;
+      }
+      if (busy && live) timer = setTimeout(poll, 2000);
+    }
+    $("brief").onsubmit = async (e) => {
+      e.preventDefault();
+      $("err").textContent = "";
+      busy = true;
+      muted = false;
+      lines = [];
+      step = 0;
+      if (!live) {
+        demoTurn();
+        $("monitor").scrollIntoView({ block: "nearest" });
+        return;
+      }
+      $("go").disabled = true;
+      try {
+        const current = await api("status");
+        show(
+          ["joining", "waiting", "live"].includes(current.status)
+            ? current
+            : await api("join", {
+                name: $("owner").value,
+                meeting_url: $("url").value.split("?")[0],
+                instructions: $("notes").value,
+                consent: $("agree").checked,
+              }),
+        );
+        $("monitor").scrollIntoView({ block: "nearest" });
+        poll();
+      } catch (e) {
+        busy = false;
+        render("offline", "Unable to connect");
+        $("err").textContent = e.message;
+      }
+    };
+    $("leave").onclick = async () => {
+      if (!live) return finish();
+      try {
+        show(await api("leave"));
+        clearTimeout(timer);
+      } catch (e) {
+        $("err").textContent = e.message;
+      }
+    };
+    $("mute").onclick = async () => {
+      try {
+        if (live) await api("mute?enabled=" + !muted);
+        muted = !muted;
+        if (muted) window.speechSynthesis?.cancel();
+        render($("badge").textContent, muted ? "Agent muted" : "Listening");
+      } catch (e) {
+        $("err").textContent = e.message;
+      }
+    };
+    $("save").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([lines.map((l) => l.join(": ")).join("\n")], {
+          type: "text/plain",
+        }),
+      );
+      a.download = "duet-transcript.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+  </script>
+</html>

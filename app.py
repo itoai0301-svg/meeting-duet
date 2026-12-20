@@ -19,7 +19,13 @@ async def authorize(authorization: str = Header("")):
         raise HTTPException(401)
 
 
-app = FastAPI(dependencies=[Depends(authorize)])
+app = FastAPI()
+
+
+@app.get("/")
+async def dashboard():
+    from fastapi.responses import FileResponse
+    return FileResponse(Path(__file__).with_name("public") / "index.html")
 state = dict(status="idle", muted=False, transcript=[])
 task = None
 page = None
@@ -135,7 +141,7 @@ async def run(meeting):
             state["status"] = "ended"
 
 
-@app.post("/join", status_code=202)
+@app.post("/join", dependencies=[Depends(authorize)], status_code=202)
 async def join(meeting: Meeting):
     global task
     if task and not task.done():
@@ -148,12 +154,12 @@ async def join(meeting: Meeting):
     return state
 
 
-@app.get("/status")
+@app.get("/status", dependencies=[Depends(authorize)])
 async def status():
     return state
 
 
-@app.post("/mute")
+@app.post("/mute", dependencies=[Depends(authorize)])
 async def mute(enabled: bool):
     state["muted"] = enabled
     if enabled and page and state["status"] == "live":
@@ -161,7 +167,7 @@ async def mute(enabled: bool):
     return {"muted": enabled}
 
 
-@app.post("/leave")
+@app.post("/leave", dependencies=[Depends(authorize)])
 async def leave():
     if task and not task.done():
         task.cancel()

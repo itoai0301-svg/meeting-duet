@@ -7,5 +7,6 @@ RUN --mount=type=secret,id=ca,mode=0444,target=/etc/ssl/certs/ca-certificates.cr
     apt-get update && apt-get install -y --no-install-recommends chromium && \
     pip install --no-cache-dir -r requirements.txt
 COPY --chmod=644 app.py audio.js ./
+COPY --chmod=644 public/index.html ./public/index.html
 USER 1000
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0"]

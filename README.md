@@ -54,3 +54,20 @@ Join returns 202. Poll status for joining, waiting, live, ended or failed. Verif
 One worker, one meeting. No sign-in, admission bypass, speaker identification, session renewal or persistent storage. English Meet controls and WebRTC hooks can change. A removed leave button or Live disconnect ends the session. Monitor calls and leave manually when done. Prompt instructions cannot guarantee confidentiality or enforce business limits. Avoid sensitive briefings and binding decisions.
 
 Run `pip install pytest httpx` then `pytest -q` with Chromium installed. Tests use a simulated Meet page, synthetic track event and fake Gemini session with real browser audio processing. They do not validate live provider access.
+
+## Dashboard and Cloudflare
+
+Open the running server's root path, or download public/index.html and open it directly for a scripted browser-only demo. Demo uses your display name and a fixed script, ignores briefing text, and uses browser speech synthesis when available.
+
+The Cloudflare deployment serves the dashboard as a static asset and runs FastAPI and Chromium in one Cloudflare Container behind a Worker. Requires a Workers Paid account with Containers, Docker, and Node 22+.
+
+```bash
+npm ci
+npx wrangler login
+npm run deploy
+npx wrangler secret put DUET_TOKEN
+npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put GEMINI_MODEL
+```
+
+Use a unique random token, for example from `openssl rand -hex 32`. Enter only that token in the Google Meet tab. The other values stay server-side. Use the URL printed by Wrangler. End calls explicitly. Keep the dashboard open for polling, since the container sleeps after 15 minutes without requests and loses in-memory state. Anyone with the token can access the active session and transcript. Cloudflare and Gemini charges may apply. Live Meet admission and WebRTC connectivity from Containers require a real test.

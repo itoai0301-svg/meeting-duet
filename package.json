@@ -1,0 +1,12 @@
+{
+  "name": "meeting-duet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.7",
+    "wrangler": "^4.176.0"
+  }
+}
